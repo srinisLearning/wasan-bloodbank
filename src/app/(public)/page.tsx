@@ -1,7 +1,7 @@
-import React from "react"; 
+import React, { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import SignInButton from "./_components/signin-button";
-import   Link   from "next/link";
+import Link from "next/link";
 
 function Homepage() {
   return (
@@ -12,7 +12,9 @@ function Homepage() {
         </h1>
 
         <div>
-          <SignInButton />  
+          <Suspense fallback={null}>
+            <SignInButton />
+          </Suspense>
         </div>
       </div>
 
@@ -23,15 +25,29 @@ function Homepage() {
               Donate Blood, Save Lives
             </h1>
             <p className="text-sm font-semibold text-gray-700">
-             Welcome to Wasan Blood Bank, a trusted platform committed to saving lives by connecting blood donors with those in need. Our mission is to make blood donation simple, accessible, and impactful for everyone. By registering with us, you become part of a life-saving network that supports patients during emergencies, surgeries, and critical medical treatments. </p>
-             <p className="text-sm font-semibold text-gray-700">
-             Through our user-friendly system, you can easily find nearby blood donation camps, schedule appointments, and stay updated on upcoming events. Whether you’re a first-time donor or a regular contributor, your participation helps ensure that no one suffers due to a shortage of blood.</p>
-              <p className="text-sm font-semibold text-gray-700">
-              Together, we can build a compassionate community that values humanity and generosity. Join Wasan Blood Bank today—because every drop counts, and your contribution can bring hope, health, and life to someone in need. Donate blood, save lives, and inspire others to do the same.
+              Welcome to Wasan Blood Bank, a trusted platform committed to
+              saving lives by connecting blood donors with those in need. Our
+              mission is to make blood donation simple, accessible, and
+              impactful for everyone. By registering with us, you become part of
+              a life-saving network that supports patients during emergencies,
+              surgeries, and critical medical treatments.{" "}
             </p>
-             
-            
-           {/*  <Link href="/register">
+            <p className="text-sm font-semibold text-gray-700">
+              Through our user-friendly system, you can easily find nearby blood
+              donation camps, schedule appointments, and stay updated on
+              upcoming events. Whether you’re a first-time donor or a regular
+              contributor, your participation helps ensure that no one suffers
+              due to a shortage of blood.
+            </p>
+            <p className="text-sm font-semibold text-gray-700">
+              Together, we can build a compassionate community that values
+              humanity and generosity. Join Wasan Blood Bank today—because every
+              drop counts, and your contribution can bring hope, health, and
+              life to someone in need. Donate blood, save lives, and inspire
+              others to do the same.
+            </p>
+
+            {/*  <Link href="/register">
               <Button className="w-full">Sign Up to get started</Button>
             </Link> */}
           </div>
