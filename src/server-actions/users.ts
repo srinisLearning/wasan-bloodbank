@@ -166,3 +166,43 @@ export const updateUserRole = async (userId: number, newRole: string) => {
     };
   }
 };
+
+export const updatePassword = async (payload: { oldPassword?: string; newPassword: string }) => {
+  try {
+    const userResponse = await getCurrentUser();
+    if (!userResponse.success) throw new Error(userResponse.message);
+    const userId = userResponse.data.id;
+
+    const { data, error } = await supabaseConfig
+      .from("user_profiles")
+      .select("*")
+      .eq("id", userId);
+    if (error) throw new Error(error.message);
+    if (!data || data.length === 0) throw new Error("User not found");
+
+    const user = data[0];
+
+    if (payload.oldPassword) {
+      const isPasswordValid = await bcrypt.compare(payload.oldPassword, user.password);
+      if (!isPasswordValid) throw new Error("Invalid old password");
+    }
+
+    const newHashedPassword = await bcrypt.hash(payload.newPassword, 10);
+    const { error: updateError } = await supabaseConfig
+      .from("user_profiles")
+      .update({ password: newHashedPassword })
+      .eq("id", userId);
+    
+    if (updateError) throw new Error(updateError.message);
+
+    return {
+      success: true,
+      message: "Password updated successfully",
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+};

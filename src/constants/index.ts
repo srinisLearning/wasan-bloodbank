@@ -47,3 +47,20 @@ export const adminDashboardInitialData = {
   totalDonations: 0,
   totalAmountOfBloodDonated: 0,
 };
+
+export const recipientDashboardInitialData = {
+  totalBloodRequests: 0,
+  pendingBloodRequests: 0,
+  approvedBloodRequests: 0,
+  totalAmountOfBloodRequested: 0,
+  totalDonationsReceived: 0,
+  totalAmountOfBloodReceived: 0,
+};
+
+export const donorDashboardInitialData = {
+  totalDonations: 0,
+  pendingDonations: 0,
+  approvedDonations: 0,
+  rejectedDonations: 0,
+  totalAmountOfBloodDonated: 0,
+};

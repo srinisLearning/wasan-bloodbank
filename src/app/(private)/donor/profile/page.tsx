@@ -1,25 +1,55 @@
 import React from "react";
-import { IUser } from "@/interfaces";
 import { getCurrentUser } from "@/server-actions/users";
+import { UpdatePassword } from "@/components/functional/update-password";
 
-async function DonorProfilePage() {
-  const userResponse = await getCurrentUser();
-  if (!userResponse.success) {
-    return <div>{userResponse.message}</div>;
-  }
-  const user: IUser = userResponse.data;
-  return (
-    <div className="p-5 flex flex-col gap-5">
-      <h1>Donor Dashboard Page</h1>
+const DonorProfilePage = async () => {
+  const response = await getCurrentUser();
 
-      <div className="border border-gray-400 p-5 rounded flex flex-col w-max gap-2">
-        <h1>User Id : {user.id}</h1>
-        <h1>Name : {user.name}</h1>
-        <h1>Email : {user.email}</h1>
-        <h1>Role : {user.role}</h1>
+  if (!response.success) {
+    return (
+      <div className="p-8 max-w-4xl mx-auto text-red-500">
+        Failed to load user profile: {response.message}
       </div>
+    );
+  }
+
+  const userDetails = response.data;
+
+  return (
+    <div className="p-8 max-w-4xl mx-auto">
+      <h1 className="text-2xl font-bold mb-6 text-primary">
+        {userDetails.name.toUpperCase()} Profile
+      </h1>
+
+      <div className="bg-white shadow-md rounded-lg p-6">
+        {/*  <h2 className="text-xl font-semibold mb-4 border-b pb-2 text-gray-700">Personal Information</h2> */}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
+          <div>
+            <p className="text-sm text-gray-500 font-medium">Full Name</p>
+            <p className="text-base text-gray-900">{userDetails.name}</p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-500 font-medium">Email Address</p>
+            <p className="text-base text-gray-900">{userDetails.email}</p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-500 font-medium">Phone Number</p>
+            <p className="text-base text-gray-900">{userDetails.mobile}</p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-500 font-medium">Role</p>
+            <p className="text-base text-gray-900 capitalize">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                {userDetails.role}
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+      <UpdatePassword />
     </div>
   );
-}
+};
 
 export default DonorProfilePage;

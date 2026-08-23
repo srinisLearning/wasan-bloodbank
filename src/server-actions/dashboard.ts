@@ -1,7 +1,8 @@
 "use server";
 
 import supabaseConfig from "@/config/supabase-config";
-import { adminDashboardInitialData } from "@/constants";
+import { adminDashboardInitialData, recipientDashboardInitialData, donorDashboardInitialData } from "@/constants";
+import { getCurrentUser } from "./users";
 
 export const getAdminDashboardData = async () => {
   try {
@@ -57,6 +58,105 @@ export const getAdminDashboardData = async () => {
       success: true,
       data,
       message: "Admin dashboard data fetched successfully",
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+};
+
+export const getRecipientDashboardData = async () => {
+  try {
+    const userRes = await getCurrentUser();
+    if (!userRes.success) throw new Error(userRes.message);
+    const userId = userRes.data.id;
+
+    const [bloodRequestsRes, donationsRes] = await Promise.all([
+      supabaseConfig
+        .from("blood_requests")
+        .select("id, units_required, status")
+        .eq("recipient_id", userId),
+      supabaseConfig
+        .from("donations")
+        .select("id, units_donated, status")
+        .eq("recipient_id", userId)
+        .eq("status", "approved"),
+    ]);
+
+    if (bloodRequestsRes.error || donationsRes.error) {
+      throw new Error(
+        bloodRequestsRes.error?.message ||
+        donationsRes.error?.message ||
+        "Error fetching data"
+      );
+    }
+
+    const data = { ...recipientDashboardInitialData };
+
+    bloodRequestsRes.data?.forEach((request) => {
+      data.totalBloodRequests += 1;
+      data.totalAmountOfBloodRequested += request.units_required;
+      if (request.status === "approved") {
+        data.approvedBloodRequests += 1;
+      } else if (request.status === "pendingForApproval" || request.status === "pending") {
+        data.pendingBloodRequests += 1;
+      }
+    });
+
+    donationsRes.data?.forEach((donation) => {
+      data.totalDonationsReceived += 1;
+      data.totalAmountOfBloodReceived += donation.units_donated;
+    });
+
+    return {
+      success: true,
+      data,
+      message: "Recipient dashboard data fetched successfully",
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+};
+
+export const getDonorDashboardData = async () => {
+  try {
+    const userRes = await getCurrentUser();
+    if (!userRes.success) throw new Error(userRes.message);
+    const userId = userRes.data.id;
+
+    const { data: donationsRes, error } = await supabaseConfig
+      .from("donations")
+      .select("id, units_donated, status")
+      .eq("donor_id", userId);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const data = { ...donorDashboardInitialData };
+
+    donationsRes?.forEach((donation) => {
+      data.totalDonations += 1;
+      
+      if (donation.status === "approved") {
+        data.approvedDonations += 1;
+        data.totalAmountOfBloodDonated += donation.units_donated;
+      } else if (donation.status === "rejected") {
+        data.rejectedDonations += 1;
+      } else if (donation.status === "pendingForApproval" || donation.status === "pending") {
+        data.pendingDonations += 1;
+      }
+    });
+
+    return {
+      success: true,
+      data,
+      message: "Donor dashboard data fetched successfully",
     };
   } catch (error: any) {
     return {
