@@ -165,3 +165,36 @@ export const getDonorDashboardData = async () => {
     };
   }
 };
+
+export const getPublicStats = async () => {
+  try {
+    const [userProfilesRes, donationsRes, bloodRequestsRes] = await Promise.all([
+      supabaseConfig.from("user_profiles").select("role"),
+      supabaseConfig.from("donations").select("units_donated").eq("status", "approved"),
+      supabaseConfig.from("blood_requests").select("units_required").eq("status", "approved"),
+    ]);
+
+    let donorsCount = 0;
+    let recipientsCount = 0;
+
+    userProfilesRes.data?.forEach(user => {
+      if (user.role === "donor") donorsCount++;
+      if (user.role === "recipient") recipientsCount++;
+    });
+
+    const totalDonated = donationsRes.data?.reduce((sum, item) => sum + item.units_donated, 0) || 0;
+    const totalReceived = bloodRequestsRes.data?.reduce((sum, item) => sum + item.units_required, 0) || 0;
+
+    return {
+      success: true,
+      data: {
+        donorsCount,
+        recipientsCount,
+        totalDonated,
+        totalReceived
+      }
+    };
+  } catch (error: any) {
+    return { success: false, message: error.message };
+  }
+};

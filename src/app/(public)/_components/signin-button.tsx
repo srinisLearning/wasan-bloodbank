@@ -17,18 +17,33 @@ import RegisterForm from "./register-form";
 import LoginForm from "./login-form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
- function SignInButton() {
-   const [openAuthSheet, setOpenAuthSheet] = React.useState(false);
-   const searchParams = useSearchParams();
+interface SignInButtonProps {
+  title?: string;
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+  className?: string;
+  forceFormType?: "login" | "register";
+}
 
-   const router = useRouter();
+function SignInButton({ title = "Sign In", variant = "outline", className, forceFormType }: SignInButtonProps) {
+  const [openAuthSheet, setOpenAuthSheet] = React.useState(false);
+  const searchParams = useSearchParams();
 
-   const formType = searchParams.get("formType");
-   return (
-     <div>
-       <Button variant={"outline"} onClick={() => setOpenAuthSheet(true)}>
-         Sign In
-       </Button>
+  const router = useRouter();
+
+  const formType = searchParams.get("formType");
+
+  const handleClick = () => {
+    if (forceFormType) {
+      router.push(`/?formType=${forceFormType}`);
+    }
+    setOpenAuthSheet(true);
+  };
+
+  return (
+    <div>
+      <Button variant={variant} className={className} onClick={handleClick}>
+        {title}
+      </Button>
 
        <Sheet open={openAuthSheet} onOpenChange={() => setOpenAuthSheet(false)}>
          <SheetContent className="sm:min-w-[500px]">
